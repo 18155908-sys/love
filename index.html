@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7A2B3B">
+<title>Süheyla &amp; Ferit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E%E2%99%A1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#FBF1EC;
+    --wine:#7A2B3B;
+    --rose:#C6607A;
+    --rose-deep:#A94D6C;
+    --petal:#F4D4DC;
+    --gold:#B98A4E;
+    --ink:#2B2024;
+    --card:#FFFDF9;
+    --rail:26px;
+    --font-display:"Fraunces",Georgia,serif;
+    --font-script:"Instrument Serif",Georgia,serif;
+    --font-body:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --max:640px;
+  }
+  @media (min-width:640px){ :root{ --rail:38px; } }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ background:var(--ivory); }
+  body{
+    margin:0;
+    background-color:var(--ivory);
+    background-image:
+      radial-gradient(620px circle at 8% 4%, rgba(244,212,220,.6), transparent 60%),
+      radial-gradient(520px circle at 94% 22%, rgba(198,96,122,.16), transparent 55%),
+      radial-gradient(720px circle at 50% 96%, rgba(244,212,220,.55), transparent 60%);
+    background-attachment:fixed;
+    font-family:var(--font-body);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,p{ margin:0; }
+  img{ max-width:100%; display:block; }
+  button{ font:inherit; color:inherit; }
+  ::selection{ background:var(--petal); color:var(--wine); }
+  @media (prefers-reduced-motion:no-preference){ html{ scroll-behavior:smooth; } }
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
+  }
+
+  /* ---------- Lock screen ---------- */
+  #lock{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    padding:32px 24px;
+    background-color:var(--ivory);
+    background-image:
+      radial-gradient(520px circle at 15% 12%, rgba(244,212,220,.7), transparent 60%),
+      radial-gradient(560px circle at 85% 88%, rgba(198,96,122,.18), transparent 60%);
+  }
+  .lock-inner{ max-width:360px; width:100%; text-align:center; }
+  .eyebrow{
+    font-family:var(--font-body); font-weight:700; font-size:.72rem;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--rose-deep);
+  }
+  .names{
+    margin-top:14px;
+    font-family:var(--font-script); font-style:italic; font-weight:400;
+    font-size:clamp(2.1rem,9vw,3rem); color:var(--wine); line-height:1.1;
+  }
+  .names .heart{ color:var(--gold); font-size:.6em; margin:0 .18em; vertical-align:middle; }
+  .pin-label{ margin-top:22px; font-size:.78rem; color:rgba(43,32,36,.65); }
+  .pin-dots{ display:flex; gap:14px; justify-content:center; margin:12px 0 4px; }
+  .pin-dots span{
+    width:13px; height:13px; border-radius:50%; border:1.5px solid var(--rose);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .pin-dots span.filled{ background:var(--wine); border-color:var(--wine); }
+  .pin-pad{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    max-width:250px; margin:22px auto 0;
+  }
+  .pin-pad button{
+    aspect-ratio:1/1; border-radius:50%; border:1.5px solid rgba(122,43,59,.16);
+    background:var(--card); font-size:1.1rem; font-weight:700; color:var(--wine);
+    cursor:pointer; transition:transform .15s ease, background .15s ease;
+  }
+  .pin-pad button:hover{ background:var(--petal); }
+  .pin-pad button:active{ transform:scale(.9); }
+  .pin-pad span.spacer{ visibility:hidden; }
+  .pin-hint{ margin-top:20px; font-size:.82rem; color:rgba(43,32,36,.65); }
+  .pin-error{
+    margin-top:10px; font-size:.82rem; color:var(--wine); font-weight:700;
+    opacity:0; transition:opacity .2s ease; min-height:1.2em;
+  }
+  .pin-error.show{ opacity:1; }
+  #lock.shake{ animation:shake .45s ease; }
+  #lock.unlocking{ opacity:0; transform:scale(1.02); transition:opacity .6s ease, transform .6s ease; pointer-events:none; }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-2px); }
+    20%,80%{ transform:translateX(4px); }
+    30%,50%,70%{ transform:translateX(-8px); }
+    40%,60%{ transform:translateX(8px); }
+  }
+  button:focus-visible, [tabindex]:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
+  /* ---------- Main content ---------- */
+  #main{ display:none; }
+  body.unlocked #main{ display:block; }
+  @media (prefers-reduced-motion:no-preference){
+    body.unlocked #main{ animation:fadeIn .7s ease both; }
+  }
+  @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+
+  .thread-wrapper{ position:relative; max-width:var(--max); margin:0 auto; padding:0 20px 40px; }
+  .thread-wrapper::before{
+    content:""; position:absolute; top:0; bottom:0;
+    left:calc(20px + var(--rail)/2 - 1px); width:2px;
+    background:repeating-linear-gradient(to bottom, var(--gold) 0 6px, transparent 6px 15px);
+    opacity:.5;
+  }
+
+  .section{
+    position:relative; padding:76px 0 0 var(--rail);
+    opacity:1; transform:none;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .section.reveal{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+    .section.reveal.in-view{ opacity:1; transform:translateY(0); }
+  }
+  .section .eyebrow{ position:relative; }
+  .section .eyebrow .knot{
+    position:absolute; left:calc(-1 * var(--rail) + 2px); top:50%;
+    width:9px; height:9px; border-radius:50%; background:var(--gold);
+    transform:translateY(-50%);
+  }
+  .headline{
+    margin-top:12px; font-family:var(--font-display); font-weight:560; font-weight:600;
+    font-size:clamp(1.7rem,5.4vw,2.5rem); line-height:1.18; color:var(--wine);
+  }
+  .headline em{ font-family:var(--font-script); font-style:italic; font-weight:400; color:var(--rose-deep); }
+  .body-text{
+    margin-top:16px; font-size:1rem; line-height:1.7; color:rgba(43,32,36,.85);
+    max-width:46ch;
+  }
+
+  .cta{
+    margin-top:28px; display:inline-flex; align-items:center; gap:8px;
+    background:var(--wine); color:var(--ivory); border:none; border-radius:999px;
+    padding:14px 26px; font-size:.95rem; font-weight:700; cursor:pointer;
+    box-shadow:0 12px 24px -10px rgba(122,43,59,.55);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .cta:hover{ transform:translateY(-2px); box-shadow:0 16px 28px -10px rgba(122,43,59,.6); }
+  .cta:active{ transform:translateY(0); }
+
+  /* ---------- Puzzle ---------- */
+  .puzzle-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
+    max-width:300px; aspect-ratio:1/1; margin:26px 0 0;
+  }
+  .puzzle-tile{
+    aspect-ratio:1/1; border:none; padding:0; border-radius:12px; cursor:pointer;
+    background-color:var(--petal); background-repeat:no-repeat;
+    font-family:var(--font-display); font-size:1.3rem; font-weight:600; color:var(--wine);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .15s ease, box-shadow .15s ease; outline-offset:3px;
+  }
+  .puzzle-tile:hover{ transform:scale(1.03); }
+  .puzzle-tile.selected{ box-shadow:0 0 0 3px var(--gold); transform:scale(.96); }
+  .puzzle-grid.solved .puzzle-tile{ cursor:default; }
+  .puzzle-grid.solved .puzzle-tile:hover{ transform:none; }
+  .puzzle-msg{ margin-top:16px; min-height:1.4em; font-size:.88rem; color:var(--rose-deep); font-weight:600; }
+
+  /* ---------- Letter ---------- */
+  .letter-card{
+    margin-top:24px; background:var(--card); border-radius:22px; padding:28px 26px;
+    box-shadow:0 14px 30px -18px rgba(122,43,59,.4); border:1px solid rgba(122,43,59,.08);
+  }
+  .letter-placeholder{
+    font-style:italic; color:rgba(43,32,36,.6); line-height:1.75; white-space:pre-line;
+  }
+
+  /* ---------- Gallery ---------- */
+  .gallery{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:24px; }
+  @media (min-width:560px){ .gallery{ grid-template-columns:repeat(3,1fr); } }
+  .gallery-item{
+    position:relative; aspect-ratio:4/5; border-radius:16px; overflow:hidden;
+    background:var(--petal); cursor:pointer;
+  }
+  .gallery-item img{ width:100%; height:100%; object-fit:cover; transition:transform .3s ease; }
+  .gallery-item:hover img{ transform:scale(1.05); }
+  .gallery-item.missing img{ display:none; }
+  .gallery-item.missing::after{
+    content:attr(data-label); position:absolute; inset:0; display:flex;
+    align-items:center; justify-content:center; text-align:center; padding:10px;
+    font-size:.72rem; font-weight:700; color:var(--wine); background:var(--petal);
+  }
+
+  #lightbox{
+    position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+    background:rgba(43,32,36,.82); padding:24px; cursor:zoom-out;
+  }
+  #lightbox.open{ display:flex; }
+  #lightbox img{ max-width:100%; max-height:100%; border-radius:14px; }
+
+  /* ---------- Songs ---------- */
+  .songs-list{ display:flex; flex-direction:column; gap:12px; margin-top:24px; }
+  .song-card{
+    display:flex; align-items:center; gap:14px; background:var(--card);
+    border-radius:18px; padding:14px 16px; box-shadow:0 10px 22px -14px rgba(122,43,59,.35);
+  }
+  .song-note{
+    width:42px; height:42px; border-radius:12px; background:var(--petal); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:1.15rem; color:var(--wine);
+  }
+  .song-info{ flex:1; min-width:0; }
+  .song-title{ font-weight:700; font-size:.95rem; color:var(--ink); }
+  .song-artist{ font-size:.8rem; color:rgba(43,32,36,.65); margin-top:2px; }
+  .song-link{
+    flex-shrink:0; font-size:.78rem; font-weight:700; color:var(--wine); text-decoration:none;
+    border:1.5px solid var(--wine); padding:7px 14px; border-radius:999px; transition:background .2s ease;
+  }
+  .song-link:hover{ background:var(--petal); }
+
+  /* ---------- Counter ---------- */
+  .counter{ display:flex; justify-content:center; gap:clamp(10px,4vw,26px); flex-wrap:wrap; margin-top:30px; }
+  .stat{ display:flex; flex-direction:column; align-items:center; min-width:62px; }
+  .stat .num{
+    font-family:var(--font-display); font-weight:600; font-size:clamp(1.9rem,7.5vw,2.8rem);
+    color:var(--wine); line-height:1; font-variant-numeric:tabular-nums;
+  }
+  .stat .lbl{ margin-top:6px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--rose-deep); font-weight:700; }
+  .closing{ margin-top:30px; font-family:var(--font-script); font-style:italic; font-size:1.3rem; color:var(--wine); }
+  .signature{ margin-top:18px; font-size:.9rem; color:rgba(43,32,36,.65); }
+  #now{ padding-bottom:80px; }
+
+  noscript p{ text-align:center; padding:40px 20px; font-family:sans-serif; }
+</style>
+</head>
+<body>
+
+<noscript><p>Bu sayfanın çalışması için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+
+<!-- ============ LOCK SCREEN ============ -->
+<div id="lock">
+  <div class="lock-inner">
+    <p class="eyebrow">sana özel</p>
+    <h1 class="names">Süheyla<span class="heart">♡</span>Ferit</h1>
+    <p class="pin-label">4 haneli kodu gir</p>
+    <div class="pin-dots" id="pinDots">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <span class="spacer"></span>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key="back" aria-label="Sil">⌫</button>
+    </div>
+    <p class="pin-hint">İpucu: 28 Ocak'ı hiç unutur muyum? 🌷</p>
+    <p class="pin-error" id="pinError">Tekrar dene 💭</p>
+  </div>
+</div>
+
+<!-- ============ MAIN CONTENT ============ -->
+<div id="main" aria-hidden="true">
+  <div class="thread-wrapper">
+
+    <section class="section reveal" id="intro">
+      <p class="eyebrow"><span class="knot"></span>başlangıç</p>
+      <h2 class="headline">Bir hikaye <em>28 Ocak</em>'ta başladı.</h2>
+      <p class="body-text">O günden beri biriktirdiğimiz her şeyi tek bir yere topladım: küçük bir bulmaca, sana yazdığım bir mektup, birkaç fotoğraf ve aramızda geçen her saniyeyi sayan bir saat.</p>
+      <button type="button" class="cta" id="startBtn">Hikayemizi aç ↓</button>
+    </section>
+
+    <section class="section reveal" id="puzzle">
+      <p class="eyebrow"><span class="knot"></span>küçük bir bulmaca</p>
+      <h2 class="headline">Önce bu anı birlikte tamamla.</h2>
+      <p class="body-text">İki kareye dokun, yerlerini değiştir, resmi tamamla.</p>
+      <div class="puzzle-grid" id="puzzleGrid"></div>
+      <p class="puzzle-msg" id="puzzleMsg"></p>
+    </section>
+
+    <section class="section reveal" id="letter">
+      <p class="eyebrow"><span class="knot"></span>kalbimden</p>
+      <h2 class="headline">Sana bir mektup.</h2>
+      <div class="letter-card">
+        <!-- 💌 Ferit, mektubunu buraya yaz — bu paragrafı kendi sözlerinle değiştir.
+             Birden fazla paragraf istersen aralarına bir boş satır bırakman yeterli. -->
+        <p class="letter-placeholder">Muazzam bir ihtimalsin gök yüzüne dokunmak gibi sonsuz olmak gibi. Tüm maviliklere sahip olmak gibi nasıl desem sonsuz olmak gibi.</p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="memories">
+      <p class="eyebrow"><span class="knot"></span>biriktirdiklerimiz</p>
+      <h2 class="headline">Küçük anı defterimiz.</h2>
+      <p class="body-text">Her kare, ayrı bir gün.</p>
+      <div class="gallery" id="gallery">
+        <div class="gallery-item" tabindex="0" role="button" aria-label="Fotoğrafı büyüt" data-label="images/ani1.jpg">
+          <img src="images/ani1.jpeg" alt="Anı fotoğrafı 1" loading="lazy">
+        </div>
+        <div class="gallery-item" tabindex="0" role="button" aria-label="Fotoğrafı büyüt" data-label="images/ani2.jpg">
+          <img src="images/ani2.jpeg" alt="Anı fotoğrafı 2" loading="lazy">
+        </div>
+        <div class="gallery-item" tabindex="0" role="button" aria-label="Fotoğrafı büyüt" data-label="images/ani3.jpg">
+          <img src="images/ani3.jpeg" alt="Anı fotoğrafı 3" loading="lazy">
+        </div>
+        <div class="gallery-item" tabindex="0" role="button" aria-label="Fotoğrafı büyüt" data-label="images/ani4.jpg">
+          <img src="images/ani4.jpeg" alt="Anı fotoğrafı 4" loading="lazy">
+        </div>
+        <div class="gallery-item" tabindex="0" role="button" aria-label="Fotoğrafı büyüt" data-label="images/ani5.jpg">
+          <img src="images/ani5.jpeg" alt="Anı fotoğrafı 5" loading="lazy">
+        </div>
+        <div class="gallery-item" tabindex="0" role="button" aria-label="Fotoğrafı büyüt" data-label="images/ani6.jpg">
+          <img src="images/ani6.jpeg" alt="Anı fotoğrafı 6" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="songs">
+      <p class="eyebrow"><span class="knot"></span>fon müziğimiz</p>
+      <h2 class="headline">Bize dair birkaç şarkı.</h2>
+      <div class="songs-list">
+        <!-- Her kart için: başlık, sanatçı adı ve istersen Spotify linkini (href="#") güncelle -->
+        <div class="song-card">
+          <div class="song-note">♪</div>
+          <div class="song-info">
+            <div class="song-title">İtiraf</div>
+            <div class="song-artist">Karsu</div>
+          </div>
+          <a class="song-link" href="https://open.spotify.com/intl-tr/track/6sq6vG1z37fwJtmInhEX7t?si=75a36ffe138c49ed" target="_blank" rel="noopener">dinle ↗</a>
+        </div>
+        <div class="song-card">
+          <div class="song-note">♪</div>
+          <div class="song-info">
+            <div class="song-title">Sonsuz ol</div>
+            <div class="song-artist">Yalın</div>
+          </div>
+          <a class="song-link" href="https://open.spotify.com/intl-tr/track/5aLvrygE9z16m5RdtkKxoo?si=de9247b8ad7e4929" target="_blank" rel="noopener">dinle ↗</a>
+        </div>
+        <div class="song-card">
+          <div class="song-note">♪</div>
+          <div class="song-info">
+            <div class="song-title">Ulduz neğmesi</div>
+            <div class="song-artist">Röya</div>
+          </div>
+          <a class="song-link" href="https://open.spotify.com/intl-tr/track/39xLyM6EYlU8sog9mGsKRl?si=08a8f7cc2fa64c13" target="_blank" rel="noopener">dinle ↗</a>
+        </div>
+        <div class="song-card">
+          <div class="song-note">♪</div>
+          <div class="song-info">
+            <div class="song-title">Die with a smile</div>
+            <div class="song-artist">Bruno Mars & Lady gaga</div>
+          </div>
+          <a class="song-link" href="https://open.spotify.com/intl-tr/track/2plbrEY59IikOBgBGLjaoe?si=8048223a4bcf465c" target="_blank" rel="noopener">dinle ↗</a>
+        </div>
+        <div class="song-card">
+          <div class="song-note">♪</div>
+          <div class="song-info">
+            <div class="song-title">Son aşkım</div>
+            <div class="song-artist">Yalın</div>
+          </div>
+          <a class="song-link" href="https://open.spotify.com/intl-tr/track/1GGBucUcIOxXZ208i3jNGT?si=458e7f731600412b" target="_blank" rel="noopener">dinle ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="now">
+      <p class="eyebrow"><span class="knot"></span>şimdi</p>
+      <h2 class="headline"><em>28 Ocak 2026</em>'dan beri…</h2>
+      <div class="counter">
+        <div class="stat"><span class="num" id="cDays">0</span><span class="lbl">gün</span></div>
+        <div class="stat"><span class="num" id="cHours">00</span><span class="lbl">saat</span></div>
+        <div class="stat"><span class="num" id="cMinutes">00</span><span class="lbl">dakika</span></div>
+        <div class="stat"><span class="num" id="cSeconds">00</span><span class="lbl">saniye</span></div>
+      </div>
+      <p class="closing">…ve her saniyesi, seni sevmek için ayrı bir sebep.</p>
+      <p class="signature">Ferit'ten, Süheyla'ya 🤍</p>
+    </section>
+
+  </div>
+</div>
+
+<div id="lightbox"><img id="lightboxImg" src="" alt=""></div>
+
+<script>
+/* ============ PIN LOCK ============ */
+(function () {
+  var CODE = '2801'; // 28 Ocak — buluşma tarihiniz. Değiştirmek istersen bu satırı düzenle.
+  var entered = '';
+  var dotsEl = document.getElementById('pinDots');
+  var padEl = document.getElementById('pinPad');
+  var errorEl = document.getElementById('pinError');
+  var lockEl = document.getElementById('lock');
+  var mainEl = document.getElementById('main');
+  var unlocked = false;
+
+  function renderDots() {
+    var dots = dotsEl.children;
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('filled', i < entered.length);
+    }
+  }
+
+  function resetEntry(showError) {
+    entered = '';
+    renderDots();
+    if (showError) {
+      errorEl.classList.add('show');
+      lockEl.classList.add('shake');
+      setTimeout(function () { lockEl.classList.remove('shake'); }, 450);
+    }
+  }
+
+  function unlock() {
+    unlocked = true;
+    lockEl.classList.add('unlocking');
+    document.body.classList.add('unlocked');
+    mainEl.removeAttribute('aria-hidden');
+    setTimeout(function () { lockEl.style.display = 'none'; }, 650);
+  }
+
+  function pressKey(key) {
+    if (unlocked) return;
+    errorEl.classList.remove('show');
+    if (key === 'back') {
+      entered = entered.slice(0, -1);
+      renderDots();
+      return;
+    }
+    if (entered.length >= 4) return;
+    entered += key;
+    renderDots();
+    if (entered.length === 4) {
+      if (entered === CODE) {
+        setTimeout(unlock, 200);
+      } else {
+        setTimeout(function () { resetEntry(true); }, 300);
+      }
+    }
+  }
+
+  padEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-key]');
+    if (!btn) return;
+    pressKey(btn.getAttribute('data-key'));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (unlocked) return;
+    if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+    if (e.key === 'Backspace') pressKey('back');
+  });
+})();
+
+/* ============ PUZZLE ============ */
+(function () {
+  var GRID = 3, TOTAL = 9;
+  var gridEl = document.getElementById('puzzleGrid');
+  var msgEl = document.getElementById('puzzleMsg');
+  var IMG_SRC = 'images/bulmaca.jpeg';
+  var slots = [];
+  var selected = null;
+  var usingPhoto = true;
+
+  function shuffledPieces() {
+    var arr = [0,1,2,3,4,5,6,7,8];
+    var solved = true;
+    do {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      solved = arr.every(function (v, i) { return v === i; });
+    } while (solved);
+    return arr;
+  }
+
+  function styleFor(piece) {
+    var col = piece % GRID, row = Math.floor(piece / GRID);
+    var x = (col / (GRID - 1)) * 100, y = (row / (GRID - 1)) * 100;
+    if (usingPhoto) {
+      return "background-image:url('" + IMG_SRC + "'); background-size:300% 300%; background-position:" + x + "% " + y + "%;";
+    }
+    return '';
+  }
+
+  function render() {
+    gridEl.innerHTML = '';
+    slots.forEach(function (piece, slotIndex) {
+      var tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'puzzle-tile';
+      tile.setAttribute('aria-label', 'Parça ' + (piece + 1));
+      tile.style.cssText = styleFor(piece);
+      if (!usingPhoto) tile.textContent = piece + 1;
+      tile.addEventListener('click', function () { handleClick(slotIndex); });
+      gridEl.appendChild(tile);
+    });
+  }
+
+  function handleClick(slotIndex) {
+    if (gridEl.classList.contains('solved')) return;
+    var tiles = gridEl.children;
+    if (selected === null) {
+      selected = slotIndex;
+      tiles[slotIndex].classList.add('selected');
+      return;
+    }
+    if (selected === slotIndex) {
+      tiles[slotIndex].classList.remove('selected');
+      selected = null;
+      return;
+    }
+    var tmp = slots[selected];
+    slots[selected] = slots[slotIndex];
+    slots[slotIndex] = tmp;
+    selected = null;
+    render();
+    checkSolved();
+  }
+
+  function checkSolved() {
+    var solved = slots.every(function (piece, i) { return piece === i; });
+    if (solved) {
+      gridEl.classList.add('solved');
+      msgEl.textContent = 'Tamamlandı 🤍 tıpkı ikimiz gibi, doğru sırayla.';
+    }
+  }
+
+  function init(photoAvailable) {
+    usingPhoto = photoAvailable;
+    slots = shuffledPieces();
+    render();
+    if (!photoAvailable) {
+      msgEl.textContent = 'images/bulmaca.jpeg eklendiğinde bulmaca gerçek fotoğrafla oynanacak.';
+    }
+  }
+
+  var testImg = new Image();
+  testImg.onload = function () { init(true); };
+  testImg.onerror = function () { init(false); };
+  testImg.src = IMG_SRC;
+})();
+
+/* ============ SCROLL REVEAL ============ */
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('in-view'); });
+    return;
+  }
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  els.forEach(function (el) { obs.observe(el); });
+})();
+
+/* ============ COUNTDOWN ============ */
+(function () {
+  var START = new Date(2026, 0, 28, 0, 0, 0); // 28 Ocak 2026
+  var dEl = document.getElementById('cDays');
+  var hEl = document.getElementById('cHours');
+  var mEl = document.getElementById('cMinutes');
+  var sEl = document.getElementById('cSeconds');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var now = new Date();
+    var diff = Math.max(0, now - START);
+    var days = Math.floor(diff / 86400000);
+    var hours = Math.floor((diff % 86400000) / 3600000);
+    var minutes = Math.floor((diff % 3600000) / 60000);
+    var seconds = Math.floor((diff % 60000) / 1000);
+    dEl.textContent = days;
+    hEl.textContent = pad(hours);
+    mEl.textContent = pad(minutes);
+    sEl.textContent = pad(seconds);
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+/* ============ GALLERY + LIGHTBOX ============ */
+(function () {
+  var items = document.querySelectorAll('.gallery-item');
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+
+  items.forEach(function (item) {
+    var img = item.querySelector('img');
+    img.addEventListener('error', function () {
+      item.classList.add('missing');
+    }, { once: true });
+
+    function openItem() {
+      if (item.classList.contains('missing')) return;
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightbox.classList.add('open');
+    }
+    item.addEventListener('click', openItem);
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(); }
+    });
+  });
+
+  lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') lightbox.classList.remove('open');
+  });
+})();
+
+/* ============ START BUTTON ============ */
+(function () {
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('startBtn').addEventListener('click', function () {
+    document.getElementById('puzzle').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+})();
+</script>
+</body>
+</html>

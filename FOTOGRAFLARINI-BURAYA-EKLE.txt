@@ -1,0 +1,20 @@
+FOTOĞRAFLARINI BURAYA EKLE
+
+Bu klasöre, aşağıdaki isimlerle birebir aynı şekilde 7 fotoğraf ekle
+(küçük harf, uzantı .jpg). Dosyayı bu isimle kaydedip klasöre atman
+yeterli — index.html içinde hiçbir şeyi değiştirmene gerek yok, site
+fotoğrafları otomatik bulur.
+
+1) c:\Users\farid\Desktop\bulmaca.jpg.jpeg  -> bulmaca oyununda kullanılacak tek fotoğraf
+                    (kareye yakın kadraj en iyi sonucu verir)
+
+2) c:\Users\farid\Desktop\ani2.jpg.jpeg
+3) c:\Users\farid\Desktop\ani1.jpg.jpeg
+4) c:\Users\farid\Desktop\ani3.jpg.jpeg
+5) c:\Users\farid\Desktop\ani4.jpg.jpeg
+6) c:\Users\farid\Desktop\ani5.jpg.jpeg
+7) c:\Users\farid\Desktop\ani6.jpg.jpeg -> "küçük anı defterimiz" galerisindeki 6 fotoğraf
+
+Not: .png ya da .jpeg gibi farklı bir uzantı kullanacaksan, index.html
+içinde o dosyanın adının geçtiği satırdaki ".jpg" kısmını da aynı
+uzantıyla değiştirmen gerekir (Ctrl+F ile dosya adını arayıp bulabilirsin).
